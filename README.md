@@ -44,9 +44,9 @@ If more than one snippet is injected on the same page, the injections occur in t
 
 ## System Configuration
 
-Admins can set this module's project configurations to be accessible only to super users with the **Allow only super-users to configure this module in projects** option.
+The **Allow only super-users to configure this module in projects** option limits who can change JavaScript Injector's project settings. When enabled, only super-users can save or import those settings. For other users, mixed archives import the other modules and skip JavaScript Injector.
 
-When this option is enabled, only super-users can import JavaScript Injector settings. For other users, mixed archives import the other modules and skip JavaScript Injector. 
+REDCap's usual permissions govern viewing settings and downloading individual files.
 
 **New since version 2:** Admins can define _global_ JavaScript injections and optionally limit their scope to certain pages.
 
