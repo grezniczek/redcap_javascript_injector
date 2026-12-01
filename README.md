@@ -6,7 +6,7 @@ A REDCap External Module that allows injection of JavaScript on pages.
 
 ## Requirements
 
-- REDCap with EM Framework v14 support.
+- REDCap with EM Framework v16 support.
 
 ## Installation
 
@@ -93,7 +93,7 @@ The original version of this external module was basically just a modified versi
 
 Version | Description
 ------- | ------------------
-2.3.2   | Security hardening.
+2.3.2   | Security hardening. Now requires EM Framework v16.
 2.3.1   | Fixed Repository link in README.
 2.3.0   | New feature: Add JS from a file in addition to entering it into directly into module config.<br>New options to direct injections.
 2.2.1   | Added support for new page: Project Setup Page.
