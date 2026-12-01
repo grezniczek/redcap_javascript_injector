@@ -5,7 +5,7 @@ authors:
   given-names: "Günther A."
   orcid: "https://orcid.org/0000-0002-0852-6002"
 title: "REDCap JavaScript Injector"
-version: 2.3.1
+version: 2.3.2
 doi: 10.5281/zenodo.15120311
-date-released: 2025-05-14
+date-released: 2026-12-01
 url: "https://github.com/grezniczek/redcap_javascript_injector"

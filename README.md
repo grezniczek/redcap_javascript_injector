@@ -93,6 +93,7 @@ The original version of this external module was basically just a modified versi
 
 Version | Description
 ------- | ------------------
+2.3.2   | Security hardening.
 2.3.1   | Fixed Repository link in README.
 2.3.0   | New feature: Add JS from a file in addition to entering it into directly into module config.<br>New options to direct injections.
 2.2.1   | Added support for new page: Project Setup Page.
@@ -118,26 +119,15 @@ If you use this external module for a project that generates a research output, 
 Or by adding this reference to your BibTeX database:
 
 ```bibtex
-@software{Rezniczek_REDCap_JavaScript_Injector_2025,
+@software{Rezniczek_REDCap_JavaScript_Injector_2026,
   author = {Rezniczek, Günther A.},
   title = {{REDCap JavaScript Injector}},
-  version = {2.3.1},
-  year = {2025}
-  month = {5},
+  version = {2.3.2},
+  year = {2026}
+  month = {12},
   doi = {10.5281/zenodo.15120311},
   url = {https://github.com/grezniczek/redcap_javascript_injector},
 }
 ```
 
 These instructions are also available in [GitHub](https://github.com/grezniczek/redcap_javascript_injector) under 'Cite This Repository'.
-
-## Support this work
-
-If you find this software useful, you can [buy me a coffee or a beer](https://www.paypal.com/donate/?hosted_button_id=6VRC2JFRCBGRN). Your support is purely voluntary and helps me continue improving this project. Of course, you are not entitled to any special benefits—except my silent appreciation while enjoying the drink! 🍻☕  
-
-You can use the link or the QR code below to make a donation via PayPal.
-
-![PayPal QR Code](/images/qr-paypal.png)
-
-_Please note that donations are purely voluntary and not tax-deductible._
-

@@ -3,3 +3,5 @@
 /.gitattributes export-ignore
 EM.code-workspace export-ignore
 package-lock.json export-ignore
+/images export-ignore
+SUPPORT.md export-ignore
