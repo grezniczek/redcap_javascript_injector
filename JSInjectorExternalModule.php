@@ -9,6 +9,47 @@ class JSInjectorExternalModule extends AbstractExternalModule {
 
     #region Hooks
 
+    function redcap_every_page_before_render($pid) {
+
+        $page = defined("PAGE") ? PAGE : "";
+        if (!$pid) return;
+
+        $su_only = $this->framework->getSystemSetting("su_only") ?? false;
+        if (!$su_only) return;
+        $is_su = defined("SUPER_USER") ? SUPER_USER : false;
+
+        switch ($page) {
+            case "ajax/export-settings.php": {
+                if (!$is_su) {
+                    // Remove JS Injector from the list of modules to export settings for
+                    $_POST["prefixes"] = array_filter($_POST["prefixes"] ?? [], function($prefix) {
+                        return $prefix !== $this->PREFIX;
+                    });
+                }
+            }
+            break;
+            case "ajax/import-settings.php": {
+
+
+            }
+            break;
+        }
+
+    }
+
+    function validateSettings($settings) {
+        $pid = $this->framework->getProjectId();
+        if (!$pid) return;
+
+        $su_only = $this->framework->getSystemSetting("su_only") ?? false;
+        $is_su = defined("SUPER_USER") ? SUPER_USER : false;
+
+        if ($su_only && !$is_su) {
+            return("You do not have permission to save settings for this module.");
+        }
+    }
+
+
     // Workaround for the redcap_module_system_change_version hook not working
     function redcap_module_link_check_display($project_id, $link) {
         if ($this->getSystemSetting("v1-upgrade") != "done") {
@@ -223,6 +264,15 @@ class JSInjectorExternalModule extends AbstractExternalModule {
         }
         // Inject
         $this->inject_js($project_id, $context, $instrument);
+
+        // Disable JS on export module settings list if su_only is set and the user is not a super user
+        if ($project_id && $page === "manager/project.php") {
+            $su_only = $this->framework->getSystemSetting("su_only") ?? false;
+            $is_su = defined("SUPER_USER") ? SUPER_USER : false;
+            if ($su_only && !$is_su) {
+                print \RCView::script("\$(\"#external-modules-export-settings-modal input[value='{$this->PREFIX}']\").attr('disabled', true).parent().css('color', 'gray');", true);
+            }
+        }
     }
 
     #endregion
