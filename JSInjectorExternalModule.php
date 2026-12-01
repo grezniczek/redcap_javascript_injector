@@ -332,7 +332,9 @@ class JSInjectorExternalModule extends AbstractExternalModule {
             // Add debug info
             $info = $snippet["debug"] ? " data-from=\"REDCap JavaScript Injector {$this->VERSION}\"" : "";
             $context = $snippet["debug"] ? " data-context=\"{$snippet["type"]}\"" : "";
-            $name = $snippet["debug"] ? (" data-name=\"" . js_escape($snippet["name"]) . "\"") : "";
+            $name = $snippet["debug"]
+                ? ' data-name="' . htmlspecialchars($snippet["name"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") . '"'
+                : "";
             // Actual injection
             $injections = [];
             if (strlen(trim($snippet["code"]))) {
@@ -348,7 +350,11 @@ class JSInjectorExternalModule extends AbstractExternalModule {
             print join("\n", $injections);
             // More debug info, after the fact
             if ($snippet["debug"]) {
-                print "<script>console.log('JS Injector: Injected snippet \"' + ".json_encode($snippet["name"]) . " + '\"');</script>\n";
+                $encoded_name = json_encode(
+                    $snippet["name"],
+                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
+                );
+                print "<script>console.log('JS Injector: Injected snippet \"' + {$encoded_name} + '\"');</script>\n";
             }
         }
     }
