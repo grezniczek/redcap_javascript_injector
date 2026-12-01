@@ -46,6 +46,8 @@ If more than one snippet is injected on the same page, the injections occur in t
 
 Admins can set this module's project configurations to be accessible only to super users with the **Allow only super-users to configure this module in projects** option.
 
+When this option is enabled, only super-users can import JavaScript Injector settings. For other users, mixed archives import the other modules and skip JavaScript Injector. 
+
 **New since version 2:** Admins can define _global_ JavaScript injections and optionally limit their scope to certain pages.
 
 > **NOTE:** Note that for any injections targeted at project contexts, these will only work if the module is enabled in the projects. To achieve this without exposing the module's project configuration too widely, it is recommended to turn on **Enable module on all projects by default** and **Hide this module from non-admins in the list of enabled modules on each project** (and then enable visibility in the projects where the module should be exposed). 

@@ -15,22 +15,37 @@ class JSInjectorExternalModule extends AbstractExternalModule {
         if (!$pid) return;
 
         $su_only = $this->framework->getSystemSetting("su_only") ?? false;
-        if (!$su_only) return;
         $is_su = defined("SUPER_USER") ? SUPER_USER : false;
+        if (!$su_only || $is_su) return;
 
         switch ($page) {
             case "ajax/export-settings.php": {
-                if (!$is_su) {
-                    // Remove JS Injector from the list of modules to export settings for
-                    $_POST["prefixes"] = array_filter($_POST["prefixes"] ?? [], function($prefix) {
-                        return $prefix !== $this->PREFIX;
-                    });
-                }
+                // Remove JS Injector from the list of modules to export settings for.
+                $_POST["prefixes"] = array_filter($_POST["prefixes"] ?? [], function($prefix) {
+                    return $prefix !== $this->PREFIX;
+                });
             }
             break;
             case "ajax/import-settings.php": {
+                $manager_import = realpath(APP_PATH_EXTMOD . "manager/ajax/import-settings.php");
+                if ($manager_import === false || $manager_import !== realpath($_SERVER["SCRIPT_FILENAME"] ?? "")) {
+                    break;
+                }
+                $archive_path = $_FILES["file"]["tmp_name"] ?? "";
+                if ($archive_path === "") break;
 
-
+                try {
+                    $message = is_string($archive_path) && is_uploaded_file($archive_path)
+                        ? $this->filterSettingsImportArchive($archive_path)
+                        : "Unable to verify the module settings archive.";
+                } catch (\Throwable $e) {
+                    $message = "Unable to verify the module settings archive.";
+                }
+                if ($message !== null) {
+                    $this->framework->exitAfterHook();
+                    header("Content-Type: application/json");
+                    print json_encode(["message" => $message]);
+                }
             }
             break;
         }
@@ -581,6 +596,54 @@ class JSInjectorExternalModule extends AbstractExternalModule {
     #endregion
 
     #region Helpers
+
+    private function filterSettingsImportArchive(string $archive_path): ?string {
+        $zip = new \ZipArchive();
+        if (@$zip->open($archive_path) !== true) {
+            return "Unable to verify the module settings archive.";
+        }
+
+        $entries_to_remove = [];
+        $has_other_settings = false;
+        $save_changes = false;
+        try {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $name = $zip->getNameIndex($i);
+                // The importer checks extracted paths. Reject paths that ZIP extraction could rewrite.
+                if ($name === false || $name === "" || preg_match('~(?:^/|//|(?:^|/)\.{1,2}(?:/|$))~', $name)
+                        || strpos($name, "\\") !== false || strpos($name, "\0") !== false
+                        || (DIRECTORY_SEPARATOR === "\\" && preg_match('~[:]|[. ](?:/|$)~', $name))) {
+                    return "The module settings archive contains an invalid entry path.";
+                }
+
+                $parts = explode("/", $name, 3);
+                if (strcasecmp($parts[0], "modules") !== 0 || empty($parts[1])) continue;
+                if ($parts[1] === $this->PREFIX) {
+                    $entries_to_remove[] = $i;
+                } elseif (($parts[2] ?? null) === "settings.json") {
+                    $has_other_settings = true;
+                }
+            }
+
+            if (!$entries_to_remove) return null;
+            if (!$has_other_settings) {
+                return "Only super-users can import settings for REDCap JavaScript Injector.";
+            }
+
+            // The framework copies attachments referenced by imported modules. Leave shared files in the ZIP.
+            foreach ($entries_to_remove as $index) {
+                if (!$zip->deleteIndex($index)) {
+                    return "Unable to remove REDCap JavaScript Injector from the module settings archive.";
+                }
+            }
+            $save_changes = true;
+        } finally {
+            if (!$save_changes) $zip->unchangeAll();
+            $closed = @$zip->close();
+        }
+
+        return $closed ? null : "Unable to save the filtered module settings archive.";
+    }
 
     public static function IsSystemExternalModulesManager($page) {
         return (strpos($page, "manager/control_center.php") !== false);
